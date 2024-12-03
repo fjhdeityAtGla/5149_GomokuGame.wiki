@@ -1,4 +1,5 @@
-```Mermaid
+```mermaid
+
 classDiagram
     class Gomoku {
         +int board_size
