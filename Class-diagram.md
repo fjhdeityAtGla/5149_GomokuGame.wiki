@@ -8,19 +8,17 @@ classDiagram
         +int current_player
         +get_valid_actions() List<(int, int)>
         +play_move(action: (int, int)) void
-        +undo_move(action: (int, int)) void
         +check_winner() int
         +display() void
     }
 
     class AOAP_MCTS_Gomoku {
         +int n_rollouts
-        +int n0
         +float epsilon
         +float prior_mean
         +float prior_variance
-        +Dict tree
-        +Dict children
+        +defaultdict tree
+        +defaultdict children
         +expand_node(node: String) void
         +aoap_select(node: String) (int, int)
         +default_policy() int
@@ -29,6 +27,11 @@ classDiagram
         +run() (int, int)
     }
 
+    class SimulateGames {
+        +simulate_games(n_games: int) void
+    }
+
     SimulateGames --> Gomoku : Uses
     SimulateGames --> AOAP_MCTS_Gomoku : Uses
-    AOAP_MCTS_Gomoku --> Gomoku : "Manipulates Board"
+    AOAP_MCTS_Gomoku --> Gomoku : "Manages board"
+
