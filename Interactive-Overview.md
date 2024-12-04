@@ -1,38 +1,38 @@
 @author Junhui Fu
 ```mermaid
 sequenceDiagram
+    participant Main
     participant SimulateGames
     participant Gomoku
     participant MCTS
 
-    SimulateGames->>Gomoku: Initialize the game board (15x15)
-    loop Each game
-        SimulateGames->>Gomoku: Check game status
-        Gomoku-->>SimulateGames: Return game status (-1: Not finished)
+    Main->>SimulateGames: Call simulate_games()
+    loop For each game
+        SimulateGames->>Gomoku: Initialize the game board
+        SimulateGames->>Gomoku: Check winner
+        Gomoku-->>SimulateGames: Return game state (-1 if not finished)
 
-        alt Black player's move
-            SimulateGames->>Gomoku: Randomly select a valid position
-            Gomoku-->>SimulateGames: Update the board
-            SimulateGames->>Gomoku: Display the board
+        alt Black player's move (random)
+            SimulateGames->>Gomoku: Get valid actions
+            SimulateGames->>Gomoku: Play move
         end
 
-        alt White player's move
-            SimulateGames->>MCTS: Run Monte Carlo Tree Search
-            MCTS->>Gomoku: Initialize board state
-            loop MCTS execution
+        alt White player's move (MCTS)
+            SimulateGames->>MCTS: Initialize AOAP_MCTS_Gomoku
+            MCTS->>Gomoku: Synchronize board state
+            MCTS->>MCTS: Run MCTS algorithm
+            loop MCTS Process
                 MCTS->>Gomoku: Get valid actions
-                MCTS->>MCTS: Expand node and select action
-                MCTS->>Gomoku: Simulate action
-                MCTS->>MCTS: Calculate reward and backpropagate
+                MCTS->>MCTS: Expand node
+                MCTS->>Gomoku: Simulate moves (default policy)
+                MCTS->>MCTS: Backpropagate rewards
             end
             MCTS-->>SimulateGames: Return best action
-            SimulateGames->>Gomoku: Execute white player's move
-            Gomoku-->>SimulateGames: Update the board
-            SimulateGames->>Gomoku: Display the board
+            SimulateGames->>Gomoku: Play move
         end
 
-        SimulateGames->>Gomoku: Check game status
+        SimulateGames->>Gomoku: Check winner
         Gomoku-->>SimulateGames: Return game result
     end
+    SimulateGames->>Main: Return final statistics
 
-    SimulateGames->>SimulateGames: Calculate win rates for white and black
